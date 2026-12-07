@@ -14,8 +14,12 @@ load_dotenv(os.path.join(BASE_DIR, ".env"))
 def _database_url():
     url = os.environ.get("DATABASE_URL")
     if url:
-        # Some hosts still hand out the old "postgres://" scheme.
-        return url.replace("postgres://", "postgresql://", 1)
+        url = url.strip()
+        if url.startswith("postgres://"):
+            return url.replace("postgres://", "postgresql+psycopg2://", 1)
+        if url.startswith("postgresql://"):
+            return url.replace("postgresql://", "postgresql+psycopg2://", 1)
+        return url
     return "sqlite:///" + os.path.join(BASE_DIR, "database", "attendance.db")
 
 
