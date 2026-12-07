@@ -22,7 +22,6 @@ def _database_url():
         return url
     return "sqlite:///" + os.path.join(BASE_DIR, "database", "attendance.db")
 
-
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
     SQLALCHEMY_DATABASE_URI = _database_url()
