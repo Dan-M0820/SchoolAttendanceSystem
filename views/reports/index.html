@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block header %}<h1>Attendance Reports</h1><div class="muted">Every report can be printed (or saved as PDF) and downloaded as CSV</div>{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <a class="card" href="{{ url_for('reports.daily') }}"><h3>Daily Attendance Report</h3><p class="muted">Present / Late / Absent / Excused for one class on one date.</p></a>
+  <a class="card" href="{{ url_for('reports.student') }}"><h3>Student Attendance Report</h3><p class="muted">Attendance history, totals and percentage for one student.</p></a>
+  <a class="card" href="{{ url_for('reports.class_') }}"><h3>Class Attendance Report</h3><p class="muted">Statistics for every student in a class — find frequent absences.</p></a>
+  <a class="card" href="{{ url_for('reports.custom') }}"><h3>Custom / Filtered Report</h3><p class="muted">Filter by date range, school year, grade, section, student and status.</p></a>
+</div>
+{% endblock %}

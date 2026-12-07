@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros.html" import summary_stats, status_badge with context %}
+{% block title %}Custom Attendance Report{% endblock %}
+{% block header %}<h1 class="no-print">Custom Attendance Report</h1>{% endblock %}
+{% block content %}
+<form class="filters card" method="get">
+  <input type="hidden" name="run" value="1">
+  <div class="field"><label>From</label><input type="date" name="date_from" value="{{ args.get('date_from','') }}"></div>
+  <div class="field"><label>To</label><input type="date" name="date_to" value="{{ args.get('date_to','') }}"></div>
+  <div class="field"><label>School Year</label><select name="school_year_id"><option value="">All</option>
+    {% for sy in school_years %}<option value="{{ sy.school_year_id }}" {{ 'selected' if args.get('school_year_id') == sy.school_year_id|string }}>{{ sy.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Grade Level</label><select name="grade_level"><option value="">All</option>
+    {% for g in grades %}<option {{ 'selected' if args.get('grade_level') == g }}>{{ g }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Section</label><select name="section"><option value="">All</option>
+    {% for s in sections %}<option {{ 'selected' if args.get('section') == s }}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Student</label><select name="student_id"><option value="">All</option>
+    {% for s in students %}<option value="{{ s.student_id }}" {{ 'selected' if args.get('student_id') == s.student_id|string }}>{{ s.last_name }}, {{ s.first_name }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Attendance Status</label><select name="status"><option value="">All</option>
+    {% for code, label in STATUS_LABELS.items() %}<option value="{{ code }}" {{ 'selected' if args.get('status') == code }}>{{ label }}</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">Generate</button>
+  <a class="btn secondary" href="{{ url_for('reports.custom') }}">Reset</a>
+</form>
+{% if ran %}
+<div class="card">
+  <div class="report-head"><h2>ATTENDANCE REPORT</h2><div>{{ school_name }}</div></div>
+  {{ summary_stats(totals) }}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Student No.</th><th>Student</th><th>Grade</th><th>Section</th><th>Status</th><th>Absence</th></tr></thead>
+    <tbody>{% for a in records %}
+      <tr><td>{{ a.attendance_date|fdate }}</td><td>{{ a.student.student_number }}</td><td>{{ a.student.last_name }}, {{ a.student.first_name }}</td>
+        <td>{{ a.class_section.grade_level }}</td><td>{{ a.class_section.section }}</td><td>{{ status_badge(a.status) }}</td><td>{{ a.absence.status if a.absence else '' }}</td></tr>
+    {% else %}<tr><td colspan="7" class="empty">No records match the filters.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if records|length >= 500 %}<p class="muted small">Showing the first 500 rows. Download the CSV for the complete list.</p>{% endif %}
+</div>
+<div class="actions no-print">
+  <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+  {% set a = request.args.to_dict() %}{% set _ = a.update({'format': 'csv'}) %}
+  <a class="btn secondary" href="{{ url_for('reports.custom', **a) }}">Download CSV</a>
+</div>
+{% endif %}
+{% endblock %}

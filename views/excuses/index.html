@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Excuses{% endblock %}
+{% block header %}<h1>Excuse Requests</h1><div class="muted">Absent → Excuse Submitted → Pending → Review → Approved / Rejected</div>{% endblock %}
+{% block content %}
+<div class="filters">
+  {% for s in ['Pending','Approved','Rejected'] %}
+    <a class="btn {{ '' if status == s else 'secondary' }}" href="{{ url_for('excuses.index', status=s) }}">{{ s }} ({{ counts[s] }})</a>
+  {% endfor %}
+  <a class="btn {{ '' if status == 'All' else 'secondary' }}" href="{{ url_for('excuses.index', status='All') }}">All</a>
+  <span style="flex:1"></span>
+  <a class="btn" href="{{ url_for('excuses.create') }}">+ New Excuse Request</a>
+</div>
+<div class="card table-wrap" style="padding:0">
+<table>
+  <thead><tr><th>Submitted</th><th>Student</th><th>Date of Absence</th><th>Reason</th><th>Attachment</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for e in excuses %}
+    <tr><td>{{ e.submitted_at|fdate }}</td><td>{{ e.student.display_name }}</td><td>{{ e.absence.absence_date|fdate }}</td>
+      <td>{{ e.reason }}</td><td>{{ 'Yes' if e.attachment else '—' }}</td><td>{{ badge(e.status) }}</td>
+      <td><a class="btn {{ '' if e.status == 'Pending' else 'secondary' }} sm" href="{{ url_for('excuses.view', excuse_id=e.excuse_id) }}">{{ 'Review' if e.status == 'Pending' else 'View' }}</a></td></tr>
+  {% else %}<tr><td colspan="7" class="empty">No {{ status|lower if status != 'All' else '' }} excuse requests.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

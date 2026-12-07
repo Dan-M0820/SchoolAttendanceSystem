@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - School Attendance System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="login-page">
+  <form class="login-card" method="post" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+    <div class="plate">
+      <h1>SCHOOL ATTENDANCE SYSTEM</h1>
+      <p class="muted">{{ school_name }}</p>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="username">Username</label>
+      <input type="text" id="username" name="username" value="{{ username or '' }}" autocomplete="username" autofocus required></div>
+    <div class="field"><label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required></div>
+    <div class="field"><label class="small"><input type="checkbox" name="remember" value="1"> Remember me</label></div>
+    <button class="btn" type="submit">Log In</button>
+    <div class="demo-accounts">
+      <p class="demo-title">Demo accounts:</p>
+      <ul>
+        <li>Admin: <code>admin</code> / <code>admin12345</code></li>
+        <li>Teacher: <code>teacher</code> / <code>teacher12345</code></li>
+        <li>Adviser: <code>adviser</code> / <code>adviser12345</code></li>
+        <li>Registrar: <code>registrar</code> / <code>registrar12345</code></li>
+        <li>Principal: <code>principal</code> / <code>principal12345</code></li>
+      </ul>
+    </div>
+  </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro badge(text, cls=None) %}<span class="badge {{ cls or text }}">{{ text }}</span>{% endmacro %}
+
+{% macro status_badge(code) %}<span class="badge {{ code }}">{{ STATUS_LABELS.get(code, code) }}</span>{% endmacro %}
+
+{% macro pager(page, endpoint) %}
+  {% if page.pages > 1 %}
+  <div class="pager no-print">
+    {% set args = request.args.to_dict() %}
+    {% if page.has_prev %}{% set _ = args.update({'page': page.prev_num}) %}<a class="btn secondary sm" href="{{ url_for(endpoint, **args) }}">&larr; Prev</a>{% endif %}
+    <span class="muted small">Page {{ page.page }} of {{ page.pages }} · {{ page.total }} records</span>
+    {% if page.has_next %}{% set _ = args.update({'page': page.next_num}) %}<a class="btn secondary sm" href="{{ url_for(endpoint, **args) }}">Next &rarr;</a>{% endif %}
+  </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro summary_stats(s) %}
+<div class="stats">
+  <div class="stat"><div class="label">School Days</div><div class="value">{{ s.total_days }}</div></div>
+  <div class="stat present"><div class="label">Present</div><div class="value">{{ s.present }}</div></div>
+  <div class="stat late"><div class="label">Late</div><div class="value">{{ s.late }}</div></div>
+  <div class="stat absent"><div class="label">Absent</div><div class="value">{{ s.absent }}</div></div>
+  <div class="stat excused"><div class="label">Excused</div><div class="value">{{ s.excused }}</div></div>
+  <div class="stat absent"><div class="label">Unexcused</div><div class="value">{{ s.unexcused }}</div></div>
+  <div class="stat"><div class="label">Attendance Rate</div><div class="value">{{ '%.2f'|format(s.rate) }}%</div></div>
+</div>
+{% endmacro %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}Import Students{% endblock %}
+{% block header %}<h1>Import Students from CSV</h1><div class="muted">Load initial student data during deployment</div>{% endblock %}
+{% block content %}
+<form class="card" method="post" enctype="multipart/form-data" style="max-width:640px">
+  {{ csrf() }}
+  <div class="field"><label>CSV file <span class="req">*</span></label><input type="file" name="file" accept=".csv">
+    <div class="hint">Header row: <code>student_number,first_name,middle_name,last_name,gender,birth_date,contact_number</code>.
+      A sample file is in <code>database/sample_students.csv</code>.</div></div><br>
+  <div class="field"><label>Enroll imported students in class (optional)</label>
+    <select name="class_code"><option value="">-- Do not enroll --</option>
+      {% for c in classes %}<option value="{{ c.class_code }}">{{ c.label }} ({{ c.class_code }}, {{ c.school_year.name }})</option>{% endfor %}</select></div>
+  <div class="actions"><button class="btn" type="submit">Import</button><a class="btn secondary" href="{{ url_for('students.index') }}">Cancel</a></div>
+</form>
+{% endblock %}

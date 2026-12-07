@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, badge, status_badge with context %}
+{% block title %}Excuse Request{% endblock %}
+{% block header %}<h1>Excuse Request #{{ excuse.excuse_id }}</h1>{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <dl class="info">
+      <dt>Student</dt><dd>{{ excuse.student.display_name }} ({{ excuse.student.student_number }})</dd>
+      <dt>Class</dt><dd>{{ excuse.absence.class_section.label }}</dd>
+      <dt>Date of Absence</dt><dd>{{ excuse.absence.absence_date|longdate }}</dd>
+      <dt>Attendance</dt><dd>{{ status_badge(excuse.absence.attendance.status) }}</dd>
+      <dt>Reason</dt><dd>{{ excuse.reason }}</dd>
+      <dt>Remarks</dt><dd>{{ excuse.remarks or '—' }}</dd>
+      <dt>Attachment</dt><dd>{% if excuse.attachment %}<a href="{{ url_for('excuses.attachment', filename=excuse.attachment) }}" target="_blank">View attachment</a>{% else %}None{% endif %}</dd>
+      <dt>Submitted</dt><dd>{{ excuse.submitted_at|fdate('%m/%d/%Y %I:%M %p') }} by {{ excuse.submitter.full_name if excuse.submitter else '—' }}</dd>
+      <dt>Status</dt><dd>{{ badge(excuse.status) }}</dd>
+      {% if excuse.reviewed_at %}
+      <dt>Reviewed</dt><dd>{{ excuse.reviewed_at|fdate('%m/%d/%Y %I:%M %p') }} by {{ excuse.reviewer.full_name if excuse.reviewer else '—' }}</dd>
+      <dt>Review remarks</dt><dd>{{ excuse.review_remarks or '—' }}</dd>
+      {% endif %}
+    </dl>
+  </div>
+  {% if excuse.status == 'Pending' and can_review %}
+  <form class="card" method="post" action="{{ url_for('excuses.review', excuse_id=excuse.excuse_id) }}">
+    {{ csrf() }}
+    <h3>Teacher / Administrator Review</h3>
+    <p class="muted small">Approving changes the attendance status from Absent to Excused.</p>
+    <div class="field"><label>Review remarks</label><textarea name="review_remarks" placeholder="Required when rejecting"></textarea></div>
+    <div class="actions">
+      <button class="btn success" type="submit" name="decision" value="Approved">Approve</button>
+      <button class="btn danger" type="submit" name="decision" value="Rejected">Reject</button>
+    </div>
+  </form>
+  {% endif %}
+</div>
+<a class="btn secondary" href="{{ url_for('excuses.index') }}">Back to excuses</a>
+{% endblock %}

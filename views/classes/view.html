@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, badge %}
+{% block title %}{{ cls.label }}{% endblock %}
+{% block header %}<h1>CLASS: {{ cls.label }}</h1><div class="muted">{{ cls.class_code }} · School Year {{ cls.school_year.name }} · Adviser: {{ cls.adviser.full_name if cls.adviser else 'None' }}</div>{% endblock %}
+{% block content %}
+<div class="actions no-print" style="margin-top:0;margin-bottom:1rem">
+
+  {% if can_access('enrollments') %}<a class="btn" href="{{ url_for('enrollments.enroll', class_id=cls.class_id) }}">+ Enroll Students</a>{% endif %}
+  {% if can_access('attendance') %}<a class="btn secondary" href="{{ url_for('attendance.index', class_id=cls.class_id) }}">Record Attendance</a>{% endif %}
+  {% if can_access('reports') %}<a class="btn secondary" href="{{ url_for('reports.class_', class_id=cls.class_id) }}">Class Report</a>{% endif %}
+  
+  <!-- Only show edit/delete actions if the user is an Admin/Registrar/Principal or the actual adviser of this class -->
+  {% if current_user.role in ['Administrator', 'Registrar', 'Principal'] or cls.adviser_id == current_user.user_id %}
+    <a class="btn secondary" href="{{ url_for('classes.edit', class_id=cls.class_id) }}">Edit Class</a>
+    <form class="inline" method="post" action="{{ url_for('classes.delete', class_id=cls.class_id) }}" onsubmit="return confirm('Delete this class?')">{{ csrf() }}<button class="btn danger" type="submit">Delete</button></form>
+  {% endif %}
+
+</div>
+
+<div class="card table-wrap" style="padding:0">
+<table>
+  <thead><tr><th>#</th><th>Student No.</th><th>Student Name</th><th>Gender</th><th>Enrolled</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for e in cls.enrollments|sort(attribute='student.last_name') %}
+    <tr><td>{{ loop.index }}</td><td>{{ e.student.student_number }}</td>
+      <td><a href="{{ url_for('students.profile', student_id=e.student_id) }}">{{ e.student.last_name }}, {{ e.student.first_name }}</a></td>
+      <td>{{ e.student.gender }}</td><td>{{ e.date_enrolled|fdate }}</td><td>{{ badge(e.status) }}</td>
+      <td>{% if e.status == 'Enrolled' and (current_user.role in ['Administrator', 'Registrar', 'Principal'] or cls.adviser_id == current_user.user_id) %}
+        <form class="inline" method="post" action="{{ url_for('enrollments.remove', class_id=cls.class_id, student_id=e.student_id) }}" onsubmit="return confirm('Remove from roster?')">{{ csrf() }}
+          <select name="status" style="width:auto;padding:.2rem"><option>Dropped</option><option>Transferred</option></select>
+          <button class="btn secondary sm" type="submit">Remove</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="empty">No students enrolled yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

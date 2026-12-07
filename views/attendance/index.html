@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, status_badge with context %}
+{% block title %}Daily Attendance{% endblock %}
+{% block header %}<h1>Daily Attendance</h1><div class="muted">P = Present · A = Absent · L = Late · E = Excused</div>{% endblock %}
+{% block content %}
+<form class="filters card" method="get">
+  <div class="field"><label>Date <span class="req">*</span></label><input type="date" name="date" value="{{ date_str }}"></div>
+  <div class="field"><label>Class <span class="req">*</span></label><select name="class_id"><option value="">-- Select class --</option>
+    {% for c in classes %}<option value="{{ c.class_id }}" {{ 'selected' if cls and cls.class_id == c.class_id }}>{{ c.label }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Subject (if applicable)</label><input type="text" name="subject" value="{{ subject }}" placeholder="e.g. Homeroom"></div>
+  <div class="field"><label>Attendance Period</label><select name="period">
+    {% for p in periods %}<option {{ 'selected' if period == p }}>{{ p }}</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">Load Class</button>
+</form>
+
+{% if cls %}
+  <h2>Date: {{ sel_date|longdate if sel_date else date_str }} &nbsp;·&nbsp; Class: {{ cls.label }}</h2>
+  {% if date_error %}
+    <div class="flash danger">{{ date_error }}</div>
+  {% elif not roster %}
+    <div class="flash warning">No students are enrolled in this class. <a href="{{ url_for('enrollments.enroll', class_id=cls.class_id) }}">Enroll students</a> first.</div>
+  {% else %}
+    {% if pending %}
+    <form method="post">
+      {{ csrf() }}
+      <input type="hidden" name="class_id" value="{{ cls.class_id }}">
+      <input type="hidden" name="date" value="{{ date_str }}">
+      <input type="hidden" name="subject" value="{{ subject }}">
+      <input type="hidden" name="period" value="{{ period }}">
+      <div class="actions no-print" style="margin:0 0 .6rem">
+        <span class="muted small">Mark all as:</span>
+        {% for code, label in status_options %}<button type="button" class="btn secondary sm" data-mark="{{ code }}">{{ label }}</button>{% endfor %}
+      </div>
+      <div class="card table-wrap" style="padding:0">
+      <table>
+        <thead><tr><th>Student No.</th><th>Student Name</th><th>Status</th><th>Remarks</th></tr></thead>
+        <tbody>
+        {% for s in pending %}
+          <tr><td>{{ s.student_number }}<input type="hidden" name="student_ids" value="{{ s.student_id }}"></td>
+            <td>{{ s.last_name }}, {{ s.first_name }}</td>
+            <td><div class="status-pick">
+              {% for code, label in status_options %}
+                <label title="{{ label }}"><input type="radio" name="status_{{ s.student_id }}" value="{{ code }}" {{ 'checked' if code == 'P' }}><span class="{{ code }}">{{ code }}</span></label>
+              {% endfor %}</div></td>
+            <td><input type="text" name="remarks_{{ s.student_id }}" placeholder="Optional"></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      <div class="actions"><button class="btn" type="submit">SAVE ATTENDANCE</button>
+        <span class="muted small">{{ pending|length }} student(s) not yet recorded</span></div>
+    </form>
+    {% endif %}
+
+    {% if existing %}
+      <h2>Already Recorded ({{ existing|length }})</h2>
+      <div class="card table-wrap" style="padding:0">
+      <table>
+        <thead><tr><th>Student No.</th><th>Student Name</th><th>Status</th><th>Absence</th><th>Remarks</th><th>Recorded by</th><th></th></tr></thead>
+        <tbody>
+        {% for s in roster if s.student_id in existing %}{% set a = existing[s.student_id] %}
+          <tr><td>{{ s.student_number }}</td><td>{{ s.last_name }}, {{ s.first_name }}</td><td>{{ status_badge(a.status) }}</td>
+            <td>{% if a.absence %}<a href="{{ url_for('absences.view', absence_id=a.absence.absence_id) }}">{{ a.absence.status }}</a>{% endif %}</td>
+            <td class="small">{{ a.remarks or '' }}</td><td class="small">{{ a.recorder.full_name if a.recorder else '' }}</td>
+            <td><a class="btn secondary sm" href="{{ url_for('attendance.edit', attendance_id=a.attendance_id) }}">Edit</a></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% if not pending %}<p class="muted">Attendance for every student in this class has been recorded for this date.</p>{% endif %}
+    {% endif %}
+  {% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('[data-mark]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var code = btn.getAttribute('data-mark');
+    document.querySelectorAll('.status-pick input[value="' + code + '"]').forEach(function (r) { r.checked = true; });
+  });
+});
+</script>
+{% endblock %}

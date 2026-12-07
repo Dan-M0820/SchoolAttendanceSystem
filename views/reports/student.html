@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros.html" import summary_stats, status_badge with context %}
+{% block title %}Student Attendance Report{% endblock %}
+{% block header %}<h1 class="no-print">Student Attendance Report</h1>{% endblock %}
+{% block content %}
+<form class="filters card" method="get">
+  <div class="field"><label>Student</label><input type="search" name="q" value="{{ q or (stu.student_number if stu else '') }}" placeholder="Student no. or name"></div>
+  <div class="field"><label>From</label><input type="date" name="date_from" value="{{ args.get('date_from','') }}"></div>
+  <div class="field"><label>To</label><input type="date" name="date_to" value="{{ args.get('date_to','') }}"></div>
+  <button class="btn" type="submit">Generate</button>
+</form>
+{% if matches and not stu %}
+  <div class="card"><h3>Select a student</h3><ul>{% for m in matches %}<li><a href="{{ url_for('reports.student', student_id=m.student_id, date_from=args.get('date_from',''), date_to=args.get('date_to','')) }}">{{ m.display_name }} ({{ m.student_number }})</a></li>{% endfor %}</ul></div>
+{% elif q and not stu %}<div class="flash warning">No student matches "{{ q }}".</div>{% endif %}
+{% if stu %}
+<div class="card">
+  <div class="report-head"><h2>STUDENT ATTENDANCE REPORT</h2><div>{{ school_name }}</div>
+    {% if args.get('date_from') or args.get('date_to') %}<div class="small">Period: {{ args.get('date_from') or 'start' }} to {{ args.get('date_to') or 'present' }}</div>{% endif %}</div>
+  <dl class="info">
+    <dt>Student</dt><dd>{{ stu.full_name }}</dd>
+    <dt>Student No.</dt><dd>{{ stu.student_number }}</dd>
+    <dt>Class</dt><dd>{{ stu.current_class.label if stu.current_class else 'Not enrolled' }}</dd>
+    <dt>Total school days</dt><dd>{{ summary.total_days }}</dd>
+    <dt>Present days</dt><dd>{{ summary.present }}</dd>
+    <dt>Late days</dt><dd>{{ summary.late }}</dd>
+    <dt>Absent days</dt><dd>{{ summary.absent }}</dd>
+    <dt>Excused absences</dt><dd>{{ summary.excused }}</dd>
+    <dt>Unexcused absences</dt><dd>{{ summary.unexcused }}</dd>
+    <dt>Attendance percentage</dt><dd><strong>{{ '%.2f'|format(summary.rate) }}%</strong></dd>
+  </dl>
+  <h2>Attendance History</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Class</th><th>Status</th><th>Absence</th><th>Remarks</th></tr></thead>
+    <tbody>{% for a in records %}<tr><td>{{ a.attendance_date|fdate }}</td><td>{{ a.class_section.label }}</td><td>{{ status_badge(a.status) }}</td>
+      <td>{{ a.absence.status if a.absence else '' }}</td><td class="small">{{ a.remarks or '' }}</td></tr>
+    {% else %}<tr><td colspan="5" class="empty">No attendance records in this period.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+<div class="actions no-print">
+  <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+  <a class="btn secondary" href="{{ url_for('reports.student', student_id=stu.student_id, date_from=args.get('date_from',''), date_to=args.get('date_to',''), format='csv') }}">Download CSV</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macros.html" import summary_stats %}
+{% block title %}Attendance Summary{% endblock %}
+{% block header %}<h1>ATTENDANCE SUMMARY</h1><div class="muted">Attendance Rate = (Present Days / Total School Days) × 100</div>{% endblock %}
+{% block content %}
+<form class="filters card" method="get">
+  <div class="field" style="max-width:340px"><label>Student</label><input type="search" name="q" value="{{ q }}" placeholder="Student no. or name"></div>
+  <button class="btn" type="submit">Show Summary</button>
+</form>
+{% if matches and not student %}
+  <div class="card"><h3>Select a student</h3>
+    <ul>{% for m in matches %}<li><a href="{{ url_for('absences.summary', student_id=m.student_id) }}">{{ m.display_name }} ({{ m.student_number }})</a></li>{% endfor %}</ul></div>
+{% elif q and not student %}<div class="flash warning">No student matches "{{ q }}".</div>{% endif %}
+{% if student %}
+  <h2>Student: {{ student.display_name }} <span class="muted small">{{ student.student_number }} · {{ student.current_class.label if student.current_class else 'Not enrolled' }}</span></h2>
+  {{ summary_stats(summary) }}
+  <p class="muted small">Present days used in the rate include late arrivals (the student attended). This can be changed in Settings.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, pager with context %}
+{% block title %}Absence Records{% endblock %}
+{% block header %}<h1>ABSENCE RECORDS</h1><div class="muted">Created automatically whenever a student is marked Absent</div>{% endblock %}
+{% block content %}
+<form class="filters card" method="get">
+  <div class="field"><label>Student</label><input type="search" name="q" value="{{ args.get('q','') }}" placeholder="No. or name"></div>
+  <div class="field"><label>From</label><input type="date" name="date_from" value="{{ args.get('date_from','') }}"></div>
+  <div class="field"><label>To</label><input type="date" name="date_to" value="{{ args.get('date_to','') }}"></div>
+  <div class="field"><label>Class</label><select name="class_id"><option value="">All</option>
+    {% for c in classes %}<option value="{{ c.class_id }}" {{ 'selected' if args.get('class_id')|string == c.class_id|string }}>{{ c.label }} ({{ c.school_year.name }})</option>{% endfor %}</select></div>
+  <div class="field"><label>Status</label><select name="status"><option value="">All</option>
+    {% for s in ['Unexcused','Excused'] %}<option {{ 'selected' if args.get('status') == s }}>{{ s }}</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn secondary" href="{{ url_for('absences.index') }}">Reset</a>
+  <a class="btn secondary" href="{{ url_for('absences.summary') }}">Absence Summary</a>
+</form>
+<div class="card table-wrap" style="padding:0">
+<table>
+  <thead><tr><th>Date</th><th>Student</th><th>Class</th><th>Status</th><th>Excuse</th><th></th></tr></thead>
+  <tbody>
+  {% for a in page.items %}
+    <tr><td>{{ a.absence_date|fdate }}</td><td>{{ a.student.display_name }} <span class="muted small">{{ a.student.student_number }}</span></td>
+      <td>{{ a.class_section.label }}</td><td>{{ badge(a.status) }}</td>
+      <td>{% if a.latest_excuse %}{{ badge(a.latest_excuse.status) }}{% else %}<span class="muted small">None</span>{% endif %}</td>
+      <td><a class="btn secondary sm" href="{{ url_for('absences.view', absence_id=a.absence_id) }}">Details</a>
+        {% if a.status == 'Unexcused' and not a.has_open_excuse %}<a class="btn sm" href="{{ url_for('excuses.create', absence_id=a.absence_id) }}">Submit Excuse</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="empty">No absence records match the filters.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{{ pager(page, 'absences.index') }}
+{% endblock %}

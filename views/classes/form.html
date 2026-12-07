@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}{{ 'Edit Class' if cls else 'Add Class' }}{% endblock %}
+{% block header %}<h1>{{ 'Edit Class' if cls else 'Add Class' }}</h1>{% endblock %}
+{% block content %}
+<form class="card" method="post" novalidate>
+  {{ csrf() }}
+  <div class="form-grid">
+    <div class="field"><label>Class Code <span class="req">*</span></label><input type="text" name="class_code" value="{{ form.class_code or '' }}" placeholder="G8-RIZAL-2026"></div>
+    <div class="field"><label>Grade Level <span class="req">*</span></label><select name="grade_level"><option value="">-- Select --</option>
+      {% for g in grade_levels %}<option {{ 'selected' if form.grade_level == g }}>{{ g }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Section <span class="req">*</span></label><input type="text" name="section" value="{{ form.section or '' }}" placeholder="Rizal"></div>
+    <div class="field"><label>Class Name</label><input type="text" name="class_name" value="{{ form.class_name or '' }}" placeholder="Defaults to Grade - Section"></div>
+    <div class="field"><label>Adviser</label><select name="adviser_id"><option value="">-- None --</option>
+      {% for a in advisers %}<option value="{{ a.user_id }}" {{ 'selected' if form.adviser_id|string == a.user_id|string }}>{{ a.full_name }} ({{ a.role }})</option>{% endfor %}</select></div>
+    <div class="field"><label>School Year <span class="req">*</span></label><select name="school_year_id"><option value="">-- Select --</option>
+      {% for sy in school_years %}<option value="{{ sy.school_year_id }}" {{ 'selected' if form.school_year_id|string == sy.school_year_id|string }}>{{ sy.name }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="actions"><button class="btn" type="submit">Save</button>
+    <a class="btn secondary" href="{{ url_for('classes.view', class_id=cls.class_id) if cls else url_for('classes.index') }}">Cancel</a></div>
+</form>
+{% endblock %}

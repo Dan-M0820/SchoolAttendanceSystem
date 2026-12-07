@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Users{% endblock %}
+{% block header %}<h1>Users</h1><div class="muted">User accounts and role-based access</div>{% endblock %}
+{% block content %}
+<div class="filters"><span style="flex:1"></span><a class="btn" href="{{ url_for('users.create') }}">+ Add User</a></div>
+<div class="card table-wrap" style="padding:0">
+<table>
+  <thead><tr><th>Username</th><th>Full Name</th><th>Role</th><th>Status</th><th>Last Login</th><th></th></tr></thead>
+  <tbody>{% for u in users %}
+    <tr><td>{{ u.username }}</td><td>{{ u.full_name }}</td><td>{{ u.role }}</td><td>{{ badge('Active' if u.is_active_user else 'Inactive') }}</td>
+      <td>{{ u.last_login|fdate('%m/%d/%Y %I:%M %p') if u.last_login else '—' }}</td>
+      <td><a class="btn secondary sm" href="{{ url_for('users.edit', user_id=u.user_id) }}">Edit</a></td></tr>
+  {% endfor %}</tbody>
+</table>
+</div>
+<h2>Role Access Matrix</h2>
+<div class="card table-wrap" style="padding:0">
+<table>
+  <thead><tr><th>Module</th>{% for r in roles %}<th class="center">{{ r }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for m in modules %}
+    <tr><td>{{ m.replace('_', ' ')|title }}</td>{% for r in roles %}<td class="center">{% if r in module_roles[m] %}<span class="check">&#10003;</span>{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}</tr>
+  {% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}

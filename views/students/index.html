@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, pager with context %}
+{% block title %}Students{% endblock %}
+{% block header %}<h1>Students</h1><div class="muted">Search, register and manage student records</div>{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div class="field" style="max-width:320px"><label>Search</label><input type="search" name="q" value="{{ q }}" placeholder="Student no. or name"></div>
+  <div class="field"><label>Status</label><select name="status"><option value="">All</option>
+    {% for s in ['Active','Inactive'] %}<option {{ 'selected' if status == s }}>{{ s }}</option>{% endfor %}</select></div>
+  <button class="btn secondary" type="submit">Search</button>
+  <span style="flex:1"></span>
+  <a class="btn secondary" href="{{ url_for('students.import_csv') }}">Import CSV</a>
+  <a class="btn" href="{{ url_for('students.create') }}">+ Add Student</a>
+</form>
+<div class="card table-wrap" style="padding:0">
+<table>
+  <thead><tr><th>Student No.</th><th>Name</th><th>Gender</th><th>Class</th><th>Status</th><th class="no-print"></th></tr></thead>
+  <tbody>
+  {% for s in page.items %}
+    <tr>
+      <td>{{ s.student_number }}</td>
+      <td><a href="{{ url_for('students.profile', student_id=s.student_id) }}">{{ s.last_name }}, {{ s.first_name }} {{ s.middle_name or '' }}</a></td>
+      <td>{{ s.gender }}</td>
+      <td>{{ s.current_class.label if s.current_class else '—' }}</td>
+      <td>{{ badge(s.status) }}</td>
+      <td class="no-print"><a class="btn secondary sm" href="{{ url_for('students.profile', student_id=s.student_id) }}">View</a>
+          {% if current_user.role in ['Administrator', 'Registrar'] %}<a class="btn secondary sm" href="{{ url_for('students.edit', student_id=s.student_id) }}">Edit</a>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">No students found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ pager(page, 'students.index') }}
+{% endblock %}

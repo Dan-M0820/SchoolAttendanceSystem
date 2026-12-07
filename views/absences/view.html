@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, status_badge with context %}
+{% block title %}Absence Details{% endblock %}
+{% block header %}<h1>Absence Details</h1>{% endblock %}
+{% block content %}
+<div class="card" style="max-width:720px">
+  <dl class="info">
+    <dt>Student</dt><dd><a href="{{ url_for('students.profile', student_id=absence.student_id) }}">{{ absence.student.display_name }}</a> ({{ absence.student.student_number }})</dd>
+    <dt>Class</dt><dd>{{ absence.class_section.label }}</dd>
+    <dt>Date</dt><dd>{{ absence.absence_date|longdate }}</dd>
+    <dt>Attendance status</dt><dd>{{ status_badge(absence.attendance.status) }}</dd>
+    <dt>Absence status</dt><dd>{{ badge(absence.status) }}</dd>
+    <dt>Recorded by</dt><dd>{{ absence.attendance.recorder.full_name if absence.attendance.recorder else '—' }}</dd>
+    <dt>Remarks</dt><dd>{{ absence.attendance.remarks or '—' }}</dd>
+  </dl>
+  <div class="actions">
+    {% if absence.status == 'Unexcused' and not absence.has_open_excuse %}<a class="btn" href="{{ url_for('excuses.create', absence_id=absence.absence_id) }}">Submit Excuse</a>{% endif %}
+    <a class="btn secondary" href="{{ url_for('absences.index') }}">Back</a>
+  </div>
+</div>
+<h2>Excuse Requests</h2>
+<div class="card table-wrap" style="padding:0;max-width:720px">
+<table><thead><tr><th>Submitted</th><th>Reason</th><th>Status</th><th>Reviewed by</th><th></th></tr></thead><tbody>
+{% for e in absence.excuses %}
+  <tr><td>{{ e.submitted_at|fdate('%m/%d/%Y %I:%M %p') }}</td><td>{{ e.reason }}</td><td>{{ badge(e.status) }}</td>
+    <td>{{ e.reviewer.full_name if e.reviewer else '—' }}</td><td><a class="btn secondary sm" href="{{ url_for('excuses.view', excuse_id=e.excuse_id) }}">Open</a></td></tr>
+{% else %}<tr><td colspan="5" class="empty">No excuse submitted.</td></tr>{% endfor %}
+</tbody></table>
+</div>
+{% endblock %}

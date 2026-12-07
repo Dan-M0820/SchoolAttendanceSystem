@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Classes{% endblock %}
+{% block header %}<h1>Classes</h1><div class="muted">Classes, sections, grade levels and advisers</div>{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div class="field"><label>School Year</label><select name="school_year_id" onchange="this.form.submit()">
+    <option value="0">All</option>
+    {% for sy in school_years %}<option value="{{ sy.school_year_id }}" {{ 'selected' if sy_id == sy.school_year_id }}>{{ sy.name }}{{ ' (active)' if sy.is_active }}</option>{% endfor %}
+  </select></div>
+  <span style="flex:1"></span>
+  <a class="btn" href="{{ url_for('classes.create') }}">+ Add Class</a>
+</form>
+{% if not school_years %}<div class="flash warning">No school year exists yet. An administrator must add one under Settings first.</div>{% endif %}
+<div class="card table-wrap" style="padding:0">
+<table>
+  <thead><tr><th>Code</th><th>Class</th><th>Grade Level</th><th>Section</th><th>Adviser</th><th>School Year</th><th class="num">Students</th><th></th></tr></thead>
+  <tbody>
+  {% for c in classes %}
+    <tr><td>{{ c.class_code }}</td><td><a href="{{ url_for('classes.view', class_id=c.class_id) }}">{{ c.class_name }}</a></td>
+      <td>{{ c.grade_level }}</td><td>{{ c.section }}</td><td>{{ c.adviser.full_name if c.adviser else '—' }}</td>
+      <td>{{ c.school_year.name }}</td><td class="num">{{ c.roster|length }}</td>
+      <td><a class="btn secondary sm" href="{{ url_for('classes.view', class_id=c.class_id) }}">Roster</a>
+          <a class="btn secondary sm" href="{{ url_for('classes.edit', class_id=c.class_id) }}">Edit</a></td></tr>
+  {% else %}<tr><td colspan="8" class="empty">No classes yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}Backup & Recovery{% endblock %}
+{% block header %}<h1>Backup &amp; Recovery</h1><div class="muted">Create, verify, download and restore database backups</div>{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Create Backup</h3>
+    <p class="muted small">Saves every table to a JSON file with a SHA-256 checksum, then verifies it. Daily automatic backups are set up with <code>flask --app app backup</code> (see documentation/Backup_and_Recovery.md).</p>
+    <form method="post" action="{{ url_for('backup.create') }}">{{ csrf() }}<button class="btn" type="submit">Create Backup Now</button></form>
+  </div>
+  <form class="card" method="post" action="{{ url_for('backup.restore') }}" enctype="multipart/form-data">
+    {{ csrf() }}
+    <h3>Restore Database</h3>
+    <p class="flash warning small">Restoring replaces ALL current data. A safety backup of the current data is created first.</p>
+    <div class="field"><label>Backup on server</label><select name="name"><option value="">-- Select --</option>
+      {% for b in backups %}<option value="{{ b.name }}">{{ b.name }}</option>{% endfor %}</select></div><br>
+    <div class="field"><label>…or upload a backup file</label><input type="file" name="file" accept=".json"></div><br>
+    <div class="field"><label>Type RESTORE to confirm</label><input type="text" name="confirm" autocomplete="off"></div>
+    <div class="actions"><button class="btn danger" type="submit">Restore</button></div>
+  </form>
+</div>
+<h2>Available Backups</h2>
+<div class="card table-wrap" style="padding:0">
+<table>
+  <thead><tr><th>File</th><th>Created</th><th class="num">Size</th><th></th></tr></thead>
+  <tbody>{% for b in backups %}
+    <tr><td>{{ b.name }}</td><td>{{ b.modified|fdate('%m/%d/%Y %I:%M %p') }}</td><td class="num">{{ b.size_kb }} KB</td>
+      <td><form class="inline" method="post" action="{{ url_for('backup.verify', name=b.name) }}">{{ csrf() }}<button class="btn secondary sm">Verify</button></form>
+        <a class="btn secondary sm" href="{{ url_for('backup.download', name=b.name) }}">Download</a></td></tr>
+  {% else %}<tr><td colspan="4" class="empty">No backups yet.</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}

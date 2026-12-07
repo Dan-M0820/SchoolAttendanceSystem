@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Daily Attendance Report{% endblock %}
+{% block header %}<h1 class="no-print">Daily Attendance Report</h1>{% endblock %}
+{% block content %}
+<form class="filters card" method="get">
+  <div class="field"><label>Date</label><input type="date" name="date" value="{{ report_date.isoformat() }}"></div>
+  <div class="field"><label>Class</label><select name="class_id"><option value="">-- Select --</option>
+    {% for c in classes %}<option value="{{ c.class_id }}" {{ 'selected' if cls and cls.class_id == c.class_id }}>{{ c.label }} ({{ c.school_year.name }})</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">Generate</button>
+</form>
+{% if cls %}
+<div class="card">
+  <div class="report-head"><h2>SCHOOL ATTENDANCE REPORT</h2><div>{{ school_name }}</div>
+    <div>Date: {{ report_date|longdate }} &nbsp;·&nbsp; Class: {{ cls.label }} &nbsp;·&nbsp; Adviser: {{ cls.adviser.full_name if cls.adviser else '—' }}</div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Student</th><th class="center">Present</th><th class="center">Late</th><th class="center">Absent</th><th class="center">Excused</th><th>Remarks</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr><td>{{ loop.index }}</td><td>{{ r.student.last_name }}, {{ r.student.first_name }}</td>
+        {% for code in ['P','L','A','E'] %}<td class="center">{% if r.record and r.record.status == code %}<span class="check">&#10003;</span>{% endif %}</td>{% endfor %}
+        <td class="small">{% if not r.record %}<span class="muted">Not recorded</span>{% else %}{{ r.record.remarks or '' }}{% endif %}</td></tr>
+    {% else %}<tr><td colspan="7" class="empty">No students enrolled.</td></tr>{% endfor %}
+    </tbody>
+    {% if totals %}<tfoot><tr><th></th><th>TOTAL</th><th class="center">{{ totals.present }}</th><th class="center">{{ totals.late }}</th>
+      <th class="center">{{ totals.unexcused }}</th><th class="center">{{ totals.excused }}</th><th>Rate: {{ '%.2f'|format(totals.rate) }}%</th></tr></tfoot>{% endif %}
+  </table></div>
+  <p class="small muted" style="margin-top:2rem">Prepared by: ______________________ &nbsp;&nbsp; Date printed: {{ report_date|fdate }}</p>
+</div>
+<div class="actions no-print">
+  <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+  <a class="btn secondary" href="{{ url_for('reports.daily', class_id=cls.class_id, date=report_date.isoformat(), format='csv') }}">Download CSV</a>
+</div>
+{% endif %}
+{% endblock %}

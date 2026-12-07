@@ -1,0 +1,145 @@
+/* School Attendance System - plain stylesheet.
+   Basic HTML look, system fonts only (nothing is downloaded). */
+
+body { margin: 0; padding: 0; background: #fff; color: #000; font-family: Verdana, Geneva, sans-serif; font-size: 14px; line-height: 1.45; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: bold; margin: 0 0 8px; }
+h1 { font-size: 22px; }
+h2 { font-size: 18px; margin-top: 20px; }
+h3 { font-size: 15px; }
+a { color: #0000cc; }
+a:visited { color: #551a8b; }
+code { font-family: "Courier New", monospace; }
+hr { border: 0; border-top: 1px solid #000; }
+.muted { color: #555; }
+.small { font-size: 12px; }
+.req { color: #c00; }
+
+/* ---------- Page layout ---------- */
+.desk { max-width: 1100px; margin: 0 auto; padding: 10px 14px 40px; }
+.desk-top { padding-bottom: 6px; border-bottom: 1px solid #000; overflow: hidden; }
+.desk-top > div:first-child { float: left; }
+.who { float: right; text-align: right; }
+.who > * { display: inline; margin-left: 8px; }
+.who form { display: inline; margin: 0; }
+.who button { background: none; border: 0; padding: 0; font: inherit; color: #0000cc; text-decoration: underline; cursor: pointer; }
+.spine-title { font-family: Georgia, serif; font-weight: bold; font-size: 17px; }
+.spine-school { margin-left: 10px; color: #555; }
+.who-name { font-weight: bold; }
+.who-role { color: #555; }
+
+.tabs { padding: 6px 0; border-bottom: 1px solid #000; margin-bottom: 14px; }
+.tabs a { margin-right: 4px; padding-right: 8px; border-right: 1px solid #999; }
+.tabs a:last-child { border-right: 0; }
+.tabs a[aria-current="page"] { color: #000; font-weight: bold; text-decoration: none; }
+.tabs .gap { margin-right: 8px; border-right: 2px solid #000; }
+
+.sheet-head { margin-bottom: 12px; }
+.sheet-head:empty { display: none; }
+
+/* ---------- Sections ---------- */
+.card { margin: 0 0 18px; padding: 0; }
+.grid { display: grid; gap: 0 20px; }
+.grid-2 { grid-template-columns: 1fr 1fr; }
+.grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.span-all { grid-column: 1 / -1; }
+a.card { display: block; color: inherit; text-decoration: none; }
+a.card h3 { color: #0000cc; text-decoration: underline; }
+
+.stats { margin: 0 0 16px; }
+.stat { display: inline-block; min-width: 110px; margin: 0 8px 8px 0; padding: 4px 8px; border: 1px solid #000; vertical-align: top; }
+.stat .label { font-size: 12px; color: #444; }
+.stat .value { font-family: Georgia, serif; font-size: 22px; font-weight: bold; }
+.chart-box { position: relative; height: 260px; }
+
+/* ---------- Tables ---------- */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #000; padding: 3px 6px; text-align: left; vertical-align: top; }
+th { background: #ddd; }
+td.num, th.num { text-align: right; }
+td.center, th.center { text-align: center; }
+.empty { padding: 10px; text-align: center; color: #555; }
+
+/* ---------- Forms ---------- */
+form.inline { display: inline; }
+.form-grid .field { margin-bottom: 10px; }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-weight: bold; margin-bottom: 2px; }
+.field label.small { font-weight: normal; }
+.field .hint { font-size: 12px; color: #555; }
+input[type=text], input[type=password], input[type=date], input[type=number], input[type=search], select, textarea, input[type=file] {
+  font-family: Verdana, Geneva, sans-serif; font-size: 14px; padding: 3px; border: 1px solid #666; background: #fff; color: #000; max-width: 100%; }
+input[type=text], input[type=password], input[type=date], input[type=number], input[type=search], select { width: 280px; }
+textarea { width: 400px; height: 80px; }
+.filters { margin-bottom: 12px; padding: 8px; border: 1px solid #999; background: #f4f4f4; }
+.filters .field { display: inline-block; vertical-align: bottom; margin-right: 10px; }
+.filters input, .filters select { width: 170px; }
+.actions { margin-top: 10px; }
+.actions > * { margin-right: 6px; }
+
+/* ---------- Buttons ---------- */
+.btn { display: inline-block; padding: 3px 10px; border: 2px outset #ccc; background: #e0e0e0; color: #000; font-family: Verdana, Geneva, sans-serif; font-size: 14px; cursor: pointer; text-decoration: none; }
+.btn:hover { background: #d0d0d0; }
+.btn.secondary { background: #f0f0f0; }
+.btn.danger { background: #f0c0c0; }
+.btn.success { background: #c0e0c0; }
+.btn.sm { padding: 1px 6px; font-size: 12px; }
+.btn.link { background: none; border: 0; color: #0000cc; text-decoration: underline; padding: 0; }
+
+/* ---------- Status marks ---------- */
+.badge { font-weight: bold; }
+.badge.P, .badge.Present, .badge.Active, .badge.Approved, .badge.Enrolled { color: #006600; }
+.badge.L, .badge.Late, .badge.Pending { color: #996600; }
+.badge.A, .badge.Absent, .badge.Unexcused, .badge.Rejected, .badge.Inactive, .badge.Dropped { color: #cc0000; }
+.badge.E, .badge.Excused { color: #000099; }
+
+/* Attendance P/A/L/E radios */
+.status-pick label { margin-right: 8px; white-space: nowrap; }
+.status-pick input { margin-right: 2px; }
+.status-pick span { font-weight: bold; }
+
+/* ---------- Messages ---------- */
+.flashes { margin-bottom: 12px; }
+.flash { padding: 5px 8px; margin-bottom: 6px; border: 1px solid #000; background: #f4f4f4; }
+.flash.success { border-color: #006600; background: #e6f4e6; }
+.flash.danger { border-color: #cc0000; background: #fbe6e6; }
+.flash.warning { border-color: #996600; background: #fff6d8; }
+.flash.info { border-color: #000099; background: #e8e8fb; }
+
+.alert-list { margin: 0; padding-left: 20px; }
+.alert-title { color: #cc0000; }
+
+dl.info { margin: 0; }
+dl.info dt { float: left; clear: left; width: 160px; color: #444; }
+dl.info dd { margin: 0 0 4px 170px; font-weight: bold; }
+dl.info::after { content: ""; display: block; clear: both; }
+
+.pager { margin-top: 10px; }
+.pager > * { margin-right: 8px; }
+.report-head { text-align: center; margin-bottom: 12px; }
+.check { color: #006600; font-weight: bold; }
+
+/* ---------- Login ---------- */
+.login-page { max-width: 420px; margin: 40px auto; padding: 0 14px; }
+.login-card { border: 1px solid #000; padding: 16px; }
+.plate { margin-bottom: 14px; text-align: center; border-bottom: 1px solid #000; padding-bottom: 8px; }
+.plate h1 { font-size: 18px; margin: 0; }
+.plate p { margin: 4px 0 0; }
+.demo-accounts { margin: 12px 0; padding: 8px; border: 1px solid #999; background: #f4f4f4; }
+.demo-title { margin: 0 0 4px; font-weight: bold; }
+.demo-accounts ul { margin: 0; padding-left: 18px; }
+
+@media (max-width: 700px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .who, .desk-top > div:first-child { float: none; text-align: left; }
+  .who > * { margin: 0 8px 0 0; }
+  input[type=text], input[type=password], input[type=date], input[type=number], input[type=search], select, textarea { width: 100%; }
+  dl.info dt { float: none; width: auto; }
+  dl.info dd { margin-left: 0; }
+}
+
+/* ---------- Print (reports) ---------- */
+@media print {
+  .desk-top, .tabs, .no-print, .flashes, .filters, .actions { display: none !important; }
+  .desk { max-width: none; padding: 0; }
+}

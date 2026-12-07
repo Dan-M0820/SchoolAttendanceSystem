@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}Enroll Students{% endblock %}
+{% block header %}<h1>STUDENT ENROLLMENT</h1><div class="muted">CLASS: {{ cls.label }} · {{ cls.school_year.name }}</div>{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div class="field" style="max-width:320px"><label>Find student</label><input type="search" name="q" value="{{ q }}" placeholder="Student no. or name"></div>
+  <button class="btn secondary" type="submit">Search</button>
+</form>
+<form method="post">
+  {{ csrf() }}
+  <div class="card table-wrap" style="padding:0">
+  <table>
+    <thead><tr><th style="width:40px"><input type="checkbox" onclick="document.querySelectorAll('.pick').forEach(c=>c.checked=this.checked)"></th><th>Student No.</th><th>Student Name</th><th>Current Class</th></tr></thead>
+    <tbody>
+    {% for s in candidates %}
+      <tr><td><input class="pick" type="checkbox" name="student_ids" value="{{ s.student_id }}" id="s{{ s.student_id }}"></td>
+        <td><label for="s{{ s.student_id }}">{{ s.student_number }}</label></td><td>{{ s.display_name }}</td>
+        <td>{{ s.current_class.label if s.current_class else '—' }}</td></tr>
+    {% else %}<tr><td colspan="4" class="empty">No active students available to enroll.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="actions"><button class="btn" type="submit">ENROLL</button><a class="btn secondary" href="{{ url_for('classes.view', class_id=cls.class_id) }}">Back to roster</a></div>
+</form>
+{% endblock %}

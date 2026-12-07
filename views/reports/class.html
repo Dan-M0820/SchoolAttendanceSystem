@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Class Attendance Report{% endblock %}
+{% block header %}<h1 class="no-print">Class Attendance Report</h1>{% endblock %}
+{% block content %}
+<form class="filters card" method="get">
+  <div class="field"><label>Class</label><select name="class_id"><option value="">-- Select --</option>
+    {% for c in classes %}<option value="{{ c.class_id }}" {{ 'selected' if cls and cls.class_id == c.class_id }}>{{ c.label }} ({{ c.school_year.name }})</option>{% endfor %}</select></div>
+  <div class="field"><label>From</label><input type="date" name="date_from" value="{{ args.get('date_from','') }}"></div>
+  <div class="field"><label>To</label><input type="date" name="date_to" value="{{ args.get('date_to','') }}"></div>
+  <button class="btn" type="submit">Generate</button>
+</form>
+{% if cls %}
+<div class="card">
+  <div class="report-head"><h2>CLASS ATTENDANCE REPORT</h2><div>{{ school_name }}</div>
+    <div>Class: {{ cls.label }} · School Year {{ cls.school_year.name }} · Adviser: {{ cls.adviser.full_name if cls.adviser else '—' }}</div>
+    {% if args.get('date_from') or args.get('date_to') %}<div class="small">Period: {{ args.get('date_from') or 'start' }} to {{ args.get('date_to') or 'present' }}</div>{% endif %}</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Student</th><th class="num">Present</th><th class="num">Late</th><th class="num">Absent</th><th class="num">Excused</th><th class="num">Unexcused</th><th class="num">Days</th><th class="num">Rate</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><td><a href="{{ url_for('reports.student', student_id=r.student.student_id) }}">{{ r.student.last_name }}, {{ r.student.first_name }}</a></td>
+        <td class="num">{{ r.present }}</td><td class="num">{{ r.late }}</td><td class="num">{{ r.absent }}</td><td class="num">{{ r.excused }}</td>
+        <td class="num">{% if r.unexcused >= threshold %}<span class="badge Unexcused">{{ r.unexcused }}</span>{% else %}{{ r.unexcused }}{% endif %}</td>
+        <td class="num">{{ r.total_days }}</td><td class="num">{{ '%.1f'|format(r.rate) }}%</td></tr>
+    {% else %}<tr><td colspan="8" class="empty">No students enrolled.</td></tr>{% endfor %}</tbody>
+    {% if totals %}<tfoot><tr><th>CLASS TOTAL</th><th class="num">{{ totals.present }}</th><th class="num">{{ totals.late }}</th><th class="num">{{ totals.absent }}</th>
+      <th class="num">{{ totals.excused }}</th><th class="num">{{ totals.unexcused }}</th><th class="num">{{ totals.total_days }}</th><th class="num">{{ '%.1f'|format(totals.rate) }}%</th></tr></tfoot>{% endif %}
+  </table></div>
+  <p class="small muted">Sorted by number of absences (highest first) so students with frequent absences appear at the top.</p>
+</div>
+<div class="actions no-print">
+  <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+  <a class="btn secondary" href="{{ url_for('reports.class_', class_id=cls.class_id, date_from=args.get('date_from',''), date_to=args.get('date_to',''), format='csv') }}">Download CSV</a>
+</div>
+{% endif %}
+{% endblock %}

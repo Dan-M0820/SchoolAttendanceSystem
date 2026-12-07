@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}{{ 'Edit User' if user else 'Add User' }}{% endblock %}
+{% block header %}<h1>{{ 'Edit User' if user else 'Add User' }}</h1>{% endblock %}
+{% block content %}
+<form class="card" method="post" style="max-width:640px" novalidate>
+  {{ csrf() }}
+  <div class="form-grid">
+    <div class="field"><label>Username <span class="req">*</span></label>
+      <input type="text" name="username" value="{{ form.username or '' }}" {{ 'disabled' if user }}></div>
+    <div class="field"><label>Full Name <span class="req">*</span></label><input type="text" name="full_name" value="{{ form.full_name or '' }}"></div>
+    <div class="field"><label>Role <span class="req">*</span></label><select name="role"><option value="">-- Select --</option>
+      {% for r in roles %}<option {{ 'selected' if form.role == r }}>{{ r }}</option>{% endfor %}</select></div>
+    {% if user %}
+    <div class="field"><label>Status</label><select name="is_active">
+      <option value="1" {{ 'selected' if form.is_active == '1' }}>Active</option><option value="0" {{ 'selected' if form.is_active == '0' }}>Inactive</option></select></div>
+    {% endif %}
+    <div class="field"><label>{{ 'New password (leave blank to keep)' if user else 'Password' }} {% if not user %}<span class="req">*</span>{% endif %}</label>
+      <input type="password" name="password" autocomplete="new-password"><div class="hint">At least 8 characters with letters and numbers.</div></div>
+    <div class="field"><label>Confirm password</label><input type="password" name="confirm_password" autocomplete="new-password"></div>
+  </div>
+  <div class="actions"><button class="btn" type="submit">Save</button><a class="btn secondary" href="{{ url_for('users.index') }}">Cancel</a></div>
+</form>
+{% endblock %}

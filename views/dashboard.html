@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block header %}
+  <h1>School Attendance Dashboard</h1>
+  <div class="muted">{{ d.today|longdate }}{% if d.school_year %} · School Year {{ d.school_year.name }}{% endif %}</div>
+{% endblock %}
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Total Students</div><div class="value">{{ d.total_students }}</div></div>
+  <div class="stat present"><div class="label">Present Today</div><div class="value">{{ d.today_summary.present }}</div></div>
+  <div class="stat absent"><div class="label">Absent Today</div><div class="value">{{ d.today_summary.absent }}</div></div>
+  <div class="stat late"><div class="label">Late Today</div><div class="value">{{ d.today_summary.late }}</div></div>
+  <div class="stat"><div class="label">Attendance Rate Today</div>
+    <div class="value">{% if d.today_summary.total_days %}{{ '%.2f'|format(d.today_summary.rate) }}%{% else %}—{% endif %}</div></div>
+  <div class="stat"><div class="label">School Year Rate</div><div class="value">{{ '%.2f'|format(d.overall.rate) }}%</div></div>
+</div>
+{% if not d.today_summary.total_days %}<p class="muted small">No attendance has been recorded yet today.</p>{% endif %}
+
+<div class="card"><h3>Monthly Attendance Trend</h3><div class="chart-box"><canvas id="trendChart"></canvas></div></div>
+
+<div class="grid grid-3">
+  <div class="card"><h3>Present vs. Absent (school year)</h3><div class="chart-box"><canvas id="pieChart"></canvas></div></div>
+  <div class="card"><h3>Absences by Class</h3><div class="chart-box"><canvas id="classChart"></canvas></div></div>
+  <div class="card"><h3>Attendance Rate by Grade Level</h3><div class="chart-box"><canvas id="gradeChart"></canvas></div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3 class="alert-title">&#9888; Attendance Alerts</h3>
+    <p class="muted small">Students with {{ d.alert_threshold }} or more unexcused absences.</p>
+    {% if d.alerts %}
+    <ul class="alert-list">
+      {% for a in d.alerts %}
+      <li><a href="{{ url_for('reports.student', student_id=a.student.student_id) if can_access('reports') else '#' }}">{{ a.student.display_name }}</a>
+          <span class="badge Unexcused">{{ a.unexcused }} Unexcused Absences</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">No attendance alerts. </p>{% endif %}
+  </div>
+  <div class="card">
+    <h3>Students with Frequent Absences</h3>
+    {% if d.frequent %}
+    <table><thead><tr><th>Student</th><th>Class</th><th class="num">Absences</th></tr></thead><tbody>
+      {% for f in d.frequent %}
+      <tr><td>{{ f.student.display_name }}</td><td>{{ f.student.current_class.label if f.student.current_class else '—' }}</td><td class="num">{{ f.absences }}</td></tr>
+      {% endfor %}
+    </tbody></table>
+    {% else %}<p class="empty">No absences recorded.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.js') }}"></script>
+<script>
+  window.DASHBOARD = {{ {
+    'pie': [d.overall.present, d.overall.late, d.overall.unexcused, d.overall.excused],
+    'trendLabels': d.trend_labels, 'trendRates': d.trend_rates, 'trendAbsences': d.trend_absences,
+    'classLabels': d.class_labels, 'classAbsences': d.class_absences,
+    'gradeLabels': d.grade_labels, 'gradeRates': d.grade_rates
+  }|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

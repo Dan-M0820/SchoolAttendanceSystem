@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}Excuse Request{% endblock %}
+{% block header %}<h1>EXCUSE REQUEST</h1>{% endblock %}
+{% block content %}
+<form class="card" method="post" enctype="multipart/form-data" style="max-width:640px" novalidate>
+  {{ csrf() }}
+  {% if absence %}
+    <input type="hidden" name="absence_id" value="{{ absence.absence_id }}">
+    <dl class="info">
+      <dt>Student</dt><dd>{{ absence.student.display_name }} ({{ absence.student.student_number }})</dd>
+      <dt>Date of Absence</dt><dd>{{ absence.absence_date|fdate }}</dd>
+      <dt>Class</dt><dd>{{ absence.class_section.label }}</dd>
+    </dl><br>
+  {% else %}
+    <div class="field"><label>Absence (Student / Date) <span class="req">*</span></label>
+      <select name="absence_id"><option value="">-- Select an unexcused absence --</option>
+        {% for a in open_absences %}<option value="{{ a.absence_id }}">{{ a.student.last_name }}, {{ a.student.first_name }} — {{ a.absence_date|fdate }} ({{ a.class_section.label }})</option>{% endfor %}
+      </select>
+      {% if not open_absences %}<div class="hint">There are no unexcused absences without an excuse.</div>{% endif %}</div><br>
+  {% endif %}
+  <div class="field"><label>Reason <span class="req">*</span></label><select name="reason"><option value="">-- Select reason --</option>
+    {% for r in reasons %}<option {{ 'selected' if form.reason == r }}>{{ r }}</option>{% endfor %}</select></div><br>
+  <div class="field"><label>Remarks</label><textarea name="remarks" placeholder="Required when reason is Other">{{ form.remarks or '' }}</textarea></div><br>
+  <div class="field"><label>Attachment</label><input type="file" name="attachment" accept=".pdf,.png,.jpg,.jpeg">
+    <div class="hint">Medical certificate or parent's letter · PDF/PNG/JPG · max 5 MB</div></div>
+  <div class="actions"><button class="btn" type="submit">SUBMIT</button><a class="btn secondary" href="{{ url_for('excuses.index') }}">Cancel</a></div>
+</form>
+{% endblock %}

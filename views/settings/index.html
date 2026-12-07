@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, badge %}
+{% block title %}Settings{% endblock %}
+{% block header %}<h1>Settings</h1><div class="muted">Attendance rules and school years</div>{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <form class="card" method="post">
+    {{ csrf() }}
+    <h3>Attendance Settings</h3>
+    <div class="field"><label>Alert after this many unexcused absences</label>
+      <input type="number" min="1" max="100" name="alert_unexcused_threshold" value="{{ settings.alert_unexcused_threshold.value }}">
+      <div class="hint">IF Unexcused Absences &ge; this number THEN display an attendance alert.</div></div><br>
+    <div class="field"><label>Low attendance rate warning (%)</label>
+      <input type="number" min="1" max="100" name="alert_rate_threshold" value="{{ settings.alert_rate_threshold.value }}"></div><br>
+    <div class="field"><label><input type="checkbox" name="late_counts_as_present" value="1" {{ 'checked' if settings.late_counts_as_present.value == '1' }}>
+      Count late days as present days in the attendance rate</label></div>
+    <div class="actions"><button class="btn" type="submit">Save Settings</button></div>
+  </form>
+  <div class="card">
+    <h3>School Years</h3>
+    <table><thead><tr><th>School Year</th><th>Start</th><th>End</th><th></th></tr></thead><tbody>
+    {% for y in years %}<tr><td>{{ y.name }}</td><td>{{ y.start_date|fdate }}</td><td>{{ y.end_date|fdate }}</td>
+      <td>{% if y.is_active %}{{ badge('Active') }}{% else %}<form class="inline" method="post" action="{{ url_for('settings.activate_school_year', sy_id=y.school_year_id) }}">{{ csrf() }}<button class="btn secondary sm">Set Active</button></form>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="4" class="empty">No school years.</td></tr>{% endfor %}
+    </tbody></table>
+    <form method="post" action="{{ url_for('settings.add_school_year') }}" style="margin-top:1rem">
+      {{ csrf() }}
+      <div class="form-grid"><div class="field"><label>Start date</label><input type="date" name="start_date" required></div>
+        <div class="field"><label>End date</label><input type="date" name="end_date" required></div></div>
+      <div class="actions"><button class="btn secondary" type="submit">Add School Year</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

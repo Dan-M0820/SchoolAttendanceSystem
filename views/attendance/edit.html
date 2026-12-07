@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, status_badge with context %}
+{% block title %}Edit Attendance{% endblock %}
+{% block header %}<h1>Edit Attendance</h1>{% endblock %}
+{% block content %}
+<form class="card" method="post" style="max-width:560px">
+  {{ csrf() }}
+  <dl class="info">
+    <dt>Student</dt><dd>{{ record.student.display_name }} ({{ record.student.student_number }})</dd>
+    <dt>Class</dt><dd>{{ record.class_section.label }}</dd>
+    <dt>Date</dt><dd>{{ record.attendance_date|longdate }}</dd>
+    <dt>Current status</dt><dd>{{ status_badge(record.status) }}</dd>
+  </dl><br>
+  <div class="field"><label>New status</label><div class="status-pick">
+    {% for code, label in status_options %}<label title="{{ label }}"><input type="radio" name="status" value="{{ code }}" {{ 'checked' if record.status == code }}><span class="{{ code }}">{{ code }}</span></label>{% endfor %}
+  </div></div><br>
+  <div class="field"><label>Remarks</label><input type="text" name="remarks" value="{{ record.remarks or '' }}"></div>
+  {% if record.absence and record.absence.excuses %}
+    <p class="flash warning small">This absence has excuse request(s). Changing the status to Present or Late removes the absence record and its excuse requests.</p>
+  {% endif %}
+  <div class="actions"><button class="btn" type="submit">Update</button>
+    <a class="btn secondary" href="{{ url_for('attendance.index', class_id=record.class_id, date=record.attendance_date.isoformat()) }}">Cancel</a></div>
+</form>
+{% endblock %}

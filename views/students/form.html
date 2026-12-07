@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}{{ 'Edit Student' if student else 'Student Registration' }}{% endblock %}
+{% block header %}<h1>{{ 'EDIT STUDENT' if student else 'STUDENT REGISTRATION' }}</h1>{% endblock %}
+{% block content %}
+<form class="card" method="post" novalidate>
+  {{ csrf() }}
+  <div class="form-grid">
+    <div class="field"><label>Student Number <span class="req">*</span></label>
+      <input type="text" name="student_number" value="{{ form.student_number or '' }}" placeholder="2026-0001">
+      <div class="hint">Format YYYY-NNNN</div></div>
+    <div class="field"><label>First Name <span class="req">*</span></label><input type="text" name="first_name" value="{{ form.first_name or '' }}" placeholder="Juan"></div>
+    <div class="field"><label>Middle Name</label><input type="text" name="middle_name" value="{{ form.middle_name or '' }}" placeholder="D."></div>
+    <div class="field"><label>Last Name <span class="req">*</span></label><input type="text" name="last_name" value="{{ form.last_name or '' }}" placeholder="Dela Cruz"></div>
+    <div class="field"><label>Gender <span class="req">*</span></label><select name="gender"><option value="">-- Select --</option>
+      {% for g in genders %}<option {{ 'selected' if form.gender == g }}>{{ g }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Birth Date <span class="req">*</span></label><input type="date" name="birth_date" value="{{ form.birth_date or '' }}"></div>
+    <div class="field"><label>Contact No.</label><input type="text" name="contact_number" value="{{ form.contact_number or '' }}" placeholder="09XXXXXXXXX"></div>
+  </div>
+  <div class="actions">
+    <button class="btn" type="submit" name="action" value="save">SAVE</button>
+    {% if student %}<a class="btn secondary" href="{{ url_for('students.profile', student_id=student.student_id) }}">Cancel</a>
+    {% else %}<button class="btn secondary" type="submit" name="action" value="clear" formnovalidate>CLEAR</button>{% endif %}
+  </div>
+</form>
+{% endblock %}

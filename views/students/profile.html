@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, badge, status_badge, summary_stats with context %}
+{% block title %}{{ student.display_name }}{% endblock %}
+{% block header %}<h1>{{ student.full_name }}</h1><div class="muted">Student Profile</div>{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <dl class="info">
+      <dt>Student</dt><dd>{{ student.display_name }}</dd>
+      <dt>Student No.</dt><dd>{{ student.student_number }}</dd>
+      <dt>Class</dt><dd>{{ student.current_class.label if student.current_class else 'Not enrolled' }}</dd>
+      <dt>Gender</dt><dd>{{ student.gender }}</dd>
+      <dt>Birth Date</dt><dd>{{ student.birth_date|fdate }}</dd>
+      <dt>Contact No.</dt><dd>{{ student.contact_number or '—' }}</dd>
+      <dt>Status</dt><dd>{{ badge(student.status) }}</dd>
+    </dl>
+    <div class="actions no-print">
+      {% if current_user.role in ['Administrator', 'Registrar'] %}
+      <a class="btn secondary sm" href="{{ url_for('students.edit', student_id=student.student_id) }}">Edit</a>
+      <form class="inline" method="post" action="{{ url_for('students.toggle_status', student_id=student.student_id) }}">{{ csrf() }}
+        <button class="btn secondary sm" type="submit">{{ 'Deactivate' if student.is_active else 'Activate' }}</button></form>
+      <form class="inline" method="post" action="{{ url_for('students.delete', student_id=student.student_id) }}" onsubmit="return confirm('Delete this student? Students with attendance history are deactivated instead.')">{{ csrf() }}
+        <button class="btn danger sm" type="submit">Delete</button></form>
+      {% endif %}
+      {% if can_access('reports') %}<a class="btn sm" href="{{ url_for('reports.student', student_id=student.student_id) }}">Attendance Report</a>{% endif %}
+    </div>
+  </div>
+  <div class="card"><h3>Enrollment History</h3>
+    <table><thead><tr><th>Class</th><th>School Year</th><th>Status</th></tr></thead><tbody>
+    {% for e in student.enrollments %}<tr><td>{{ e.class_section.label }}</td><td>{{ e.class_section.school_year.name }}</td><td>{{ badge(e.status) }}</td></tr>
+    {% else %}<tr><td colspan="3" class="empty">Not enrolled in any class.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</div>
+
+<h2>Attendance Summary</h2>
+{{ summary_stats(summary) }}
+
+<div class="grid grid-2">
+  <div class="card table-wrap"><h3>Attendance History <span class="muted small">(latest 60)</span></h3>
+    <table><thead><tr><th>Date</th><th>Class</th><th>Status</th><th>Remarks</th></tr></thead><tbody>
+    {% for a in history %}<tr><td>{{ a.attendance_date|fdate }}</td><td>{{ a.class_section.label }}</td><td>{{ status_badge(a.status) }}</td><td class="small">{{ a.remarks or '' }}</td></tr>
+    {% else %}<tr><td colspan="4" class="empty">No attendance recorded yet.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  <div class="card table-wrap"><h3>Absence History</h3>
+    <table><thead><tr><th>Date</th><th>Status</th><th>Excuse</th></tr></thead><tbody>
+    {% for ab in absences %}<tr>
+      <td>{% if can_access('absences') and current_user.role != 'Teacher' %}<a href="{{ url_for('absences.view', absence_id=ab.absence_id) }}">{{ ab.absence_date|fdate }}</a>{% else %}{{ ab.absence_date|fdate }}{% endif %}</td>
+      <td>{{ badge(ab.status) }}</td>
+      <td>{% if ab.latest_excuse %}{{ badge(ab.latest_excuse.status) }}{% else %}<span class="muted small">None</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="3" class="empty">No absences.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</div>
+{% endblock %}
